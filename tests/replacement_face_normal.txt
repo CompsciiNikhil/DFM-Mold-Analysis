@@ -1,0 +1,52 @@
+def face_normal(face):
+
+    from geometry.normal_sampler import (
+        sample_face_normals,
+    )
+
+    normals = sample_face_normals(
+        face,
+        3,
+        3,
+    )
+
+    if not normals:
+        raise RuntimeError(
+            "Could not sample face normal."
+        )
+
+    vectors = []
+
+    for _, _, normal in normals:
+
+        vector = np.array(
+            [
+                normal.X(),
+                normal.Y(),
+                normal.Z(),
+            ],
+            dtype=float,
+        )
+
+        magnitude = np.linalg.norm(
+            vector
+        )
+
+        if magnitude > 1e-12:
+            vectors.append(
+                vector / magnitude
+            )
+
+    if not vectors:
+        raise RuntimeError(
+            "Could not obtain valid face normals."
+        )
+
+    vector = np.mean(
+        np.asarray(vectors),
+        axis=0,
+    )
+
+    return normalize(
+        vector
+    )
